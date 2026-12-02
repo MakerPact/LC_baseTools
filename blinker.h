@@ -15,6 +15,8 @@ public:
     virtual ~blinker(void);
 
     virtual void    setOnOff(bool onOff);        // Start or stop the blinking.
+    virtual void    sendPulses(int numPulses);   // Send a set number of pulses, then stop.
+            void    blink(int numBlinks);        // Blink a set number of times, then stop.
             bool    blinking();                  // Are we blinking or what?
     virtual void    pulseOn(void);
     virtual void    pulseOff(void);

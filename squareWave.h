@@ -47,6 +47,7 @@
    virtual   void   setPercent(float perc);
    virtual   void   setBlocking(bool onOff);
    virtual   void   setOnOff(bool onOff);
+   virtual   void   sendPulses(int numPulses);   // Fire a set number of pulses, then stop.
    virtual   void   manualSetHiLow(bool hiLow);  // Handy in some cases.
 
    virtual   void   pulseOn(void);
@@ -70,6 +71,7 @@
              bool         mPulseChange;
              float        mNextPulse;
              bool         mBlocking;
+             int          mPulsesLeft;           // <0 = continuous, 0 = done, >0 = pulses left.
 };
 
 #endif 

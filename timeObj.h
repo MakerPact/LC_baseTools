@@ -20,16 +20,18 @@ class timeObj {
    virtual   ~timeObj(void);
 
             void    setTime(float inMs,bool startNow=true); // Change the time duration for next start.
+            void    setTime(void);                          // Start stopwatch mode at zero (milliseconds).
    virtual  void    start(void);                            // Start the timer "now".
    virtual  void    stepTime(void);                         // Restart the timer from last end time.
             bool    ding(void);                             // Timer has expired.
-            float   getTime(void);                          // How long does this go for?
+            float   getTime(void);                          // How long does this go for? (Or elapsed ms in stopwatch mode.)
+            float   getTime(bool autoReset);                // How much time (ms) has passed? Pass true to reset to zero.
             float   getFraction(void);                      // Fuel gauge. What fraction of time is left.
             void    reset(void);                            // Reset to the preStart state.
           //void  printState(void);                         // Debugging.
 
     private :
-            enum    timeObjStates   { preStart, running, expired };
+            enum    timeObjStates   { preStart, running, expired, stopwatch };
 
             bool            useMilli;
             timeObjStates   ourState;

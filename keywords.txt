@@ -16,6 +16,8 @@ blinker   KEYWORD1
 
 ~blinker   KEYWORD2
 setOnOff   KEYWORD2
+sendPulses   KEYWORD2
+blink   KEYWORD2
 blinking   KEYWORD2
 pulseOn   KEYWORD2
 pulseOff   KEYWORD2
@@ -354,6 +356,8 @@ getDelta   KEYWORD2
 getStdDev   KEYWORD2
 getNumValues   KEYWORD2
 getDataItem   KEYWORD2
+isFull   KEYWORD2
+reset   KEYWORD2
 
 #######################################
 # Constants (LITERAL1)
@@ -414,6 +418,7 @@ setPulse   KEYWORD2
 setPercent   KEYWORD2
 setBlocking   KEYWORD2
 setOnOff   KEYWORD2
+sendPulses   KEYWORD2
 pulseOn   KEYWORD2
 pulseOff   KEYWORD2
 idle   KEYWORD2

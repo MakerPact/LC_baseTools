@@ -42,6 +42,8 @@ class runningAvg {
             float   getStdDev(void);
             int    getNumValues(void);
             float getDataItem(int index);
+            bool  isFull(void);                  // Have we filled up the data buffer yet?
+            void  reset(void);                   // Clear all data values and start fresh.
 
             void   setUpperLimit(float limit);
             void   clearUpperLimit(void);

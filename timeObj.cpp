@@ -39,9 +39,26 @@ void timeObj::setTime(float inMs,bool startNow) {
 }
 
 
+// Start the timer at zero in stopwatch mode using milliseconds.
+// Use getTime() or getTime(true) to read how many milliseconds have passed.
+void timeObj::setTime(void) {
+
+   waitTime  = 0;                                // No preset countdown duration.
+   useMilli  = true;                             // Use milliseconds for long, rollover-safe timing.
+   startTime = millis();                         // Mark the starting time.
+   endTime   = startTime;                        // No end time in stopwatch mode.
+   ourState  = stopwatch;                        // We are running in stopwatch mode!
+}
+
+
 // This starts the timer, no questions about it.
 void timeObj::start(void) {
 
+   if (ourState == stopwatch) {                  // If we are in stopwatch mode.
+      startTime = millis();                      // Restart stopwatch from zero now.
+      endTime   = startTime;                     // Keep endTime in sync.
+      return;                                    // Stay in stopwatch mode.
+   }
    if (useMilli) {                               // If we are using milliseconds.
       startTime = millis();                      // Save off the current milliseconds.
    } else {                                      // Else, we're using microseconds.
@@ -58,8 +75,8 @@ void timeObj::start(void) {
 void timeObj::stepTime(void) {
 
    switch (ourState) {                           // If the state is..
-      case preStart : start();    break;         // What can we do? No previous end time to derive from.
-      case expired :
+      case preStart  : start();   break;         // What can we do? No previous end time to derive from.
+      case expired   :
          if (waitTime>0) {                       // If we have a positive wait time.
             startTime = endTime;                 // Our start is the last end.
             endTime = startTime + waitTime;      // Calculate the new end time.
@@ -68,7 +85,8 @@ void timeObj::stepTime(void) {
             ourState = preStart;                 // At this point we are in preStart mode.
          }
       break;
-      case running : start();     break;         // What can we do? Fresh start from here.
+      case running   : start();   break;         // What can we do? Fresh start from here.
+      case stopwatch : setTime(); break;         // Reset stopwatch back to zero.
    }
 }
 
@@ -80,8 +98,8 @@ void timeObj::stepTime(void) {
 bool timeObj::ding(void) {
 
    switch (ourState) {                           // If the state is..
-      case preStart : return false;              // preStarted, not expired, return false.
-      case running :                             // Started and running our timer, return true when we expire.
+      case preStart  : return false;             // preStarted, not expired, return false.
+      case running   :                           // Started and running our timer, return true when we expire.
          if (useMilli) {                         // If we are using milliseconds.
             if (millis() - startTime > waitTime) {             // If our time has expired.
                ourState = expired;               // We are now expired.
@@ -95,7 +113,8 @@ bool timeObj::ding(void) {
          } else {                                // Else, we are running but our time has NOT expired.
             return false;                        // Return false;
          }
-      case expired : return true;                // If we are expired, return true. (Forever more. Until restarted.)
+      case expired   : return true;              // If we are expired, return true. (Forever more. Until restarted.)
+      case stopwatch : return false;             // Stopwatch mode has no expiry, return false.
    }
    return false;                                 // Just to shut up compiler.
 }
@@ -129,11 +148,53 @@ void timeObj::printState(void) {
 */
 
 
-// You wanted to see what the waitTime was?This returns it as a float Ms.
+// You wanted to see what the waitTime was? This returns it as a float Ms.
+// If in stopwatch mode (started with setTime()), this returns elapsed Ms since setTime().
 float timeObj::getTime(void) {
 
+   if (ourState == stopwatch) {                  // If we are running in stopwatch mode.
+      return (float)(millis() - startTime);      // Return elapsed milliseconds since setTime().
+   }
    if (useMilli) return waitTime;
    else return waitTime/1000.0;
+}
+
+
+// Returns how much time (in ms) has passed since the timer was started.
+// Pass true for autoReset to also reset the timer back to zero (same as calling setTime()).
+float timeObj::getTime(bool autoReset) {
+
+   unsigned long  now;
+   float          elapsed;
+
+   switch (ourState) {                           // Check what state we're in.
+      case preStart  :
+         elapsed = 0;                            // Not started yet, zero time has passed.
+      break;
+      case stopwatch :
+         now     = millis();                     // Grab millis once so autoReset has zero drift.
+         elapsed = (float)(now - startTime);     // Rollover-safe elapsed milliseconds.
+         if (autoReset) {                        // If they asked to reset back to zero.
+            startTime = now;                     // Reset start time to now.
+            endTime   = now;                     // Keep endTime in sync.
+         }
+         return elapsed;                         // Hand back the elapsed time.
+      case running   :
+      case expired   :
+         if (useMilli) {                         // If we're using milliseconds.
+            elapsed = (float)(millis() - startTime);
+         } else {                                // Else, we're using microseconds.
+            elapsed = (micros() - startTime) / 1000.0;
+         }
+      break;
+      default        :
+         elapsed = 0;
+      break;
+   }
+   if (autoReset) {                              // If they asked to auto-reset.
+      setTime();                                 // Restart stopwatch at zero now.
+   }
+   return elapsed;                               // Return elapsed milliseconds.
 }
 
 
@@ -143,15 +204,16 @@ float timeObj::getFraction(void) {
    unsigned long remaining;
 
    switch (ourState) {                           // What are we doing now?
-      case preStart : return 1;                  // It has not yet meen started? Tank is full, 1.
-      case running :                             // We're running right now?
+      case preStart  : return 1;                 // It has not yet meen started? Tank is full, 1.
+      case running   :                           // We're running right now?
          if (useMilli) {                         // If we're using milliseconds.
             remaining = endTime - millis();      // Calculate the remaining milliseconds.
          } else {                                // Else, we are  using microseconds.
             remaining = endTime - micros();      // Calculate the remaining micros.
          }
          return((remaining/1000.0)/(waitTime/1000.0));  // Return the normalized result. 0.1
-      case expired : return 0;                   // Timer has expired? Tank is empty, 0.
+      case expired   : return 0;                 // Timer has expired? Tank is empty, 0.
+      case stopwatch : return 0;                 // Stopwatch has no countdown tank, 0.
    }
    return  0;                                    // Never able to get here. Shut up compiler!
 }

@@ -13,6 +13,8 @@ runningAvg::runningAvg(int inNumData) {
    }
    numValues   = 0;
    index       = 0;
+   oldestValue = 0;
+   latestValue = 0;
    mResult     = 0;
 
    usingUpper   = false;
@@ -31,8 +33,9 @@ float runningAvg::addData(float inData) {
 
    float sum;
 
+   if (!theValues || maxData<=0) return mResult; // No buffer allocated, bail.
    if (usingLower && inData<lowerLimit) return mResult; // Limit fail, bail.
-   if (usingdUpper && inData>upperLimit) return mResult; // Limit fail, bail.
+   if (usingUpper && inData>upperLimit) return mResult; // Limit fail, bail.
 
    latestValue = inData;                         // Limits passed, this is our latest value.
    if (numValues<maxData) {                      // Early stages while still filling.
@@ -66,6 +69,7 @@ float runningAvg::getAvg(void) { return mResult; }
 // Run through the data values and return the largest one.
 float runningAvg::getMax(void) {
 
+  if (numValues<=0) return 0;                    // No data yet, return zero.
   float max = theValues[0];
 
   for (int i=1;i<numValues;i++) {
@@ -80,6 +84,7 @@ float runningAvg::getMax(void) {
 // Run through the data values and return the smallest one.
 float runningAvg::getMin(void) {
 
+  if (numValues<=0) return 0;                    // No data yet, return zero.
   float min = theValues[0];
 
   for (int i=1;i<numValues;i++) {
@@ -106,6 +111,7 @@ float runningAvg::getStdDev(void) {
 
   float sum;
 
+  if (numValues<=0) return 0;                    // No data yet, return zero.
   sum = 0;
   for (int i=0;i<numValues;i++) {
     sum = sum + pow(theValues[i]-mResult,2);
@@ -127,6 +133,21 @@ float runningAvg::getDataItem(int index) {
     return theValues[index];
   }
   return 0;
+}
+
+
+// Have we filled up the entire data buffer yet?
+bool runningAvg::isFull(void) { return (maxData>0) && (numValues>=maxData); }
+
+
+// Clear all stored data values and start fresh. Keeps buffer size and limits intact.
+void runningAvg::reset(void) {
+
+   numValues   = 0;
+   index       = 0;
+   oldestValue = 0;
+   latestValue = 0;
+   mResult     = 0;
 }
 
 

@@ -24,6 +24,7 @@ void squareWave::init(void) {
    mBlocking       = false;
    mState          = sittinIdle;
    mSignal         = false;
+   mPulsesLeft     = -1;
 }
 
 
@@ -94,10 +95,26 @@ void squareWave::setOnOff(bool onOff) {
 
    hookup();
    if (onOff) {
+      mPulsesLeft = -1;                          // Continuous mode.
       startWave();
    } else {
+      mPulsesLeft = -1;                          // Clear any counted burst and return to default.
       mState = sittinIdle;
       ourPulseOff();
+   }
+}
+
+
+// Fire a set number of pulses, then stop automatically. Passing 0 or less stops the wave.
+void squareWave::sendPulses(int numPulses) {
+
+   hookup();
+   if (numPulses > 0) {
+      mPulsesLeft = numPulses;                   // Set how many pulses we want to send.
+      mState = sittinIdle;                       // Force a clean wave start from now.
+      startWave();
+   } else {
+      setOnOff(false);                           // Zero or negative pulses? Just stop.
    }
 }
 
@@ -192,6 +209,9 @@ void squareWave::startWave(void) {
       mPeriod.stepTime();
    }
    mPulse.start();
+   if (mPulsesLeft > 0) {                        // If we are counting pulses.
+      mPulsesLeft--;                             // Count this pulse as started.
+   }
    if (mNextPulse) {
       mState = ridingHi;
       ourPulseOn();
@@ -217,7 +237,13 @@ void squareWave::idle(void) {
    break;                                        // Jump out.
    case ridingLow :                              // Riding low? Waiting to spin out the clock.
          if (mPeriod.ding()) {                   // If the period timer has expired.
-            startWave();                         // We restart the cycle.
+            if (mPulsesLeft == 0) {              // If we finished all requested pulses.
+               mPulsesLeft = -1;                 // Return to default continuous mode.
+               mState = sittinIdle;              // We're done, sit idle.
+               ourPulseOff();                    // Make sure the signal is off.
+            } else {                             // Else, more pulses left (or continuous).
+               startWave();                      // We restart the cycle.
+            }                                    //
          }                                       //
       break;                                     // Done, jump out.
    }
