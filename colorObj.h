@@ -47,40 +47,35 @@ struct RGBpack {
 class colorObj {
 
 public:
-                colorObj(RGBpack* buff);
-                colorObj(byte inRed, byte inGreen, byte inBlue);
-                //colorObj(colorObj* inColor);
-                // This was wanted, but the compiler mixes it up with color16.
-                colorObj(word color16);
-                colorObj(void);
+            colorObj(RGBpack* buff);
+            colorObj(byte inRed, byte inGreen, byte inBlue);
+            //colorObj(colorObj* inColor);   This was wanted, but the compiler mixes it up with color16.
+            colorObj(word color16);
+            colorObj(void);
   virtual   ~colorObj(void);
 
-  virtual   void        setColor(RGBpack* buff);
-  virtual   void        setColor(byte inRed, byte inGreen, byte inBlue);
-  virtual   void        setColor(word color16);
-  virtual   void        setColor(colorObj* inColor);
-            // Why doesn't this one get confused? Who knows?
-            word        getColor16(void);
-            byte        getGreyscale(void);
+  virtual   void     setColor(RGBpack* buff);
+  virtual   void     setColor(byte inRed, byte inGreen, byte inBlue);
+  virtual   void     setColor(word color16);
+  virtual   void     setColor(colorObj* inColor);
+            word     getColor16(void);       // Why doesn't this one get confused? Who knows?
+            byte     getGreyscale(void);
+            byte     getRed(void);
+            byte     getGreen(void);
+            byte     getBlue(void);
+            RGBpack  packColor(void);
 
-            byte        getRed(void);
-            byte        getGreen(void);
-            byte        getBlue(void);
-            RGBpack packColor(void);
-
-            colorObj    mixColors(colorObj* mixinColor,byte mixPercent);
-            // Create a new color by mixing. (Like the old blend)
-            // Just blend with myself. Percent 0% -> 100% of new color.
-            void        blend(colorObj* mixinColor,byte mixPercent);
-
+            colorObj mixColors(colorObj* mixinColor,byte mixPercent);   // Create a new color by mixing.
+            void     blend(colorObj* mixinColor,byte mixPercent);       // Just blend with myself. Percent 0% -> 100% of new color.
+            bool     sameColor(colorObj* inColor);                      // We the same as him?
 #ifdef PRINT_COLOR
                 void        printRGB(void);
 #endif
 
-protected :
-  byte red;
-  byte green;
-  byte blue;
+   protected :
+            byte red;
+            byte green;
+            byte blue;
 };
 
 extern colorObj red;
